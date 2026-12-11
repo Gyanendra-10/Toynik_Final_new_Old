@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apply the Toynik AR fixes to every AR page in new/pages and old/pages.
+"""Apply the Toynik AR fixes to every AR page in new/pages.
 
   1. Model size: scale 0.5 -> 1 on ABC, Hindi and Numbers pages (animals and birds unchanged).
   2. Jitter: MindAR One Euro filter settings + a frame-rate independent smoothing
@@ -322,7 +322,7 @@ def patch(text, category, stem):
 
 def main():
     check = "--check" in sys.argv
-    roots = [a for a in sys.argv[1:] if not a.startswith("--")] or ["new/pages", "old/pages"]
+    roots = [a for a in sys.argv[1:] if not a.startswith("--")] or ["new/pages"]
     changed = skipped = 0
     for r in roots:
         base = os.path.join(ROOT, r)
