@@ -85,7 +85,7 @@
       }
     }
 
-    /* ---- First-visit loading screen ---- */
+    /* ---- Loading screen (every visit) ---- */
     #loader {
       position: fixed; inset: 0; z-index: 1000;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
@@ -95,6 +95,7 @@
       transition: opacity 0.45s ease, visibility 0.45s ease;
     }
     #loader.done { opacity: 0; visibility: hidden; }
+    #loader[hidden] { display: none; }
     #loader .logo { width: min(40vw, 160px); height: auto; animation: bob 1.6s ease-in-out infinite; }
     #loader h1 { margin: 0; font-size: clamp(22px, 6.5vw, 30px); font-weight: 800; letter-spacing: 0.3px; }
     #loader h1 .dots span { animation: blink 1.2s infinite; }
@@ -115,8 +116,8 @@
   </style>
 </head>
 <body>
-  <!-- First-visit loading screen (shown once; later visits skip it) -->
-  <div id="loader" role="status" aria-live="polite" hidden>
+  <!-- Loading screen: shown on every visit until the AR files are ready -->
+  <div id="loader" role="status" aria-live="polite">
     <img class="logo" src="images/toynik.webp" alt="Toynik">
     <h1>Experience loading<span class="dots"><span>.</span><span>.</span><span>.</span></span></h1>
     <div class="track"><div class="bar" id="loaderBar"></div></div>
@@ -133,8 +134,8 @@
   </a>
 
   <script>
-    // Files every AR experience needs. The first visit downloads them behind a
-    // loading screen; later visits refresh them quietly in the background.
+    // Files every AR experience needs, loaded behind the loading screen on every
+    // visit. After the first visit they come from the browser cache, so it is quick.
     (function () {
       var FILES = [
         'https://aframe.io/releases/1.5.0/aframe.min.js',
@@ -145,33 +146,24 @@
         'images/abc.webp', 'images/123.webp', 'images/hindi.webp',
         'button/animate.webp', 'button/audio.webp', 'button/german.webp'
       ];
-      var KEY = 'toynik-ready-v1';
-      var MIN_MS = 1200, MAX_MS = 20000;
-      var firstVisit = true;
-      try { firstVisit = !localStorage.getItem(KEY); } catch (e) {}
-
-      function get(url) {
-        var cross = /^https?:/.test(url);
-        return fetch(url, cross ? { mode: 'no-cors' } : {}).catch(function () {});
-      }
-
-      if (!firstVisit) { FILES.forEach(get); return; }
-
+      var MIN_MS = 900, MAX_MS = 12000;
       var loader = document.getElementById('loader');
       var bar = document.getElementById('loaderBar');
       var pct = document.getElementById('loaderPct');
-      loader.hidden = false;
       var started = Date.now(), done = 0, finished = false;
+
+      function hide() { loader.classList.add('done'); setTimeout(function () { loader.hidden = true; }, 500); }
 
       function finish() {
         if (finished) return;
         finished = true;
         bar.style.width = '100%'; pct.textContent = '100%';
-        try { localStorage.setItem(KEY, '1'); } catch (e) {}
-        setTimeout(function () {
-          loader.classList.add('done');
-          setTimeout(function () { loader.hidden = true; }, 500);
-        }, Math.max(250, MIN_MS - (Date.now() - started)));
+        setTimeout(hide, Math.max(200, MIN_MS - (Date.now() - started)));
+      }
+
+      function get(url) {
+        var cross = /^https?:/.test(url);
+        return fetch(url, cross ? { mode: 'no-cors' } : {}).catch(function () {});
       }
 
       FILES.forEach(function (url) {
@@ -183,6 +175,10 @@
         });
       });
       setTimeout(finish, MAX_MS);   // never keep a slow connection waiting forever
+
+      // Coming back with the browser Back button can restore this page as it was
+      // left; make sure the loading screen is never left covering it.
+      window.addEventListener('pageshow', function (e) { if (e.persisted) { finished = true; loader.hidden = true; } });
     })();
   </script>
 </body>
