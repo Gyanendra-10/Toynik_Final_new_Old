@@ -438,5 +438,29 @@
       })();
     });
   </script>
+  <!-- toynik-ar-fix v3: one sound at a time -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const pairs = [['#sound', '#audioBtn'], ['#soundGerman', '#germanBtn']]
+        .map(([a, b]) => [document.querySelector(a), document.querySelector(b)])
+        .filter(([a, b]) => a && b);
+      const buttons = pairs.map((p) => p[1]);
+      let playing = null;
+      const lock = (on) => buttons.forEach((b) => { b.disabled = on; });
+      pairs.forEach(([audio, btn]) => {
+        const done = () => { if (playing === audio) { playing = null; lock(false); } };
+        // capture phase: runs before the page's own click handler starts the sound
+        btn.addEventListener('click', () => {
+          playing = audio;
+          lock(true);
+          // if the browser refused to play, do not leave the buttons locked
+          setTimeout(() => { if (playing === audio && audio.paused) done(); }, 1500);
+        }, true);
+        audio.addEventListener('ended', done);
+        audio.addEventListener('pause', done);
+        audio.addEventListener('error', done);
+      });
+    });
+  </script>
 </body>
 </html>
