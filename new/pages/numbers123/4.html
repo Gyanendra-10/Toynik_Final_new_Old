@@ -121,6 +121,10 @@
     .button-container .ar-button:active { transform: scale(0.94); }
     /* A-Frame's fullscreen/VR corner button is not used here */
     .a-enter-vr, .a-enter-ar { display: none !important; }
+    /* ---- toynik-ar-fix v4: keep buttons on screen ---- */
+    .back-button, .button-container { position: fixed; }
+    .button-container { max-width: calc(100vw - 16px); }
+    #startOverlay { overflow-y: auto; justify-content: safe center; }
   </style>
 </head>
 <body>
@@ -461,6 +465,37 @@
         audio.addEventListener('error', done);
       });
     });
+  </script>
+<!-- toynik-ar-fix v4: keep buttons on screen -->
+  <script>
+    (function () {
+      const vv = window.visualViewport;
+      const box = document.querySelector('.button-container');
+      const back = document.querySelector('.back-button');
+      if (!box) return;
+      function fit() {
+        const W = vv ? vv.width : innerWidth;
+        const H = vv ? vv.height : innerHeight;
+        // pill height: fits the width (two per row) and uses at most ~30% of the height
+        const h = Math.max(22, Math.min(46, (0.94 * W - 8) / 8.5, (0.30 * H) / 3.2));
+        box.style.setProperty('--h', h.toFixed(1) + 'px');
+        box.style.bottom = '';
+        if (back) back.style.top = '';
+        if (box.style.display === 'none') return;
+        const r = box.getBoundingClientRect();
+        const over = r.bottom - (H - 6);
+        if (over > 0) box.style.bottom = (parseFloat(getComputedStyle(box).bottom) + over) + 'px';
+        if (back) {
+          const b = back.getBoundingClientRect();
+          if (b.top < 4) back.style.top = '8px';
+        }
+      }
+      new MutationObserver(fit).observe(box, { attributes: true, attributeFilter: ['style'] });
+      addEventListener('resize', fit);
+      addEventListener('orientationchange', () => setTimeout(fit, 300));
+      if (vv) vv.addEventListener('resize', fit);
+      fit();
+    })();
   </script>
 </body>
 </html>
