@@ -115,7 +115,7 @@
   <a-scene
     gltf-model="meshoptDecoderPath: ../../js/meshopt_decoder.js"
     id="ar-scene"
-    mindar-image="imageTargetSrc: ../../mind/abc/d.mind; autoStart: false; uiScanning: no; filterMinCF: -1; filterBeta: -1; warmupTolerance: 5; missTolerance: 10;"
+    mindar-image="imageTargetSrc: ../../mind/abc/d.mind?v=2; autoStart: false; uiScanning: no; filterMinCF: -1; filterBeta: -1; warmupTolerance: 5; missTolerance: 10;"
     color-space="sRGB"
     renderer="colorManagement: true, physicallyCorrectLights"
     vr-mode-ui="enabled: false"
@@ -127,7 +127,7 @@
 
     <!-- toynik-ar-fix: the model follows the card through this container (smooths jitter) -->
     <a-entity id="smooth-container" visible="false">
-      <a-gltf-model id="animated-model" src="../../models/abc/d.glb" position="0 0 0" rotation="0 0 0" scale="1 1 1"></a-gltf-model>
+      <a-gltf-model id="animated-model" src="../../models/abc/d.glb" position="-0.3084 -0.0093 0" rotation="0 0 0" scale="0.5152 0.5152 0.5152"></a-gltf-model>
     </a-entity>
   </a-scene>
 
@@ -207,7 +207,7 @@
       const startMsg = document.querySelector('#startMsg');
       const scanLabel = document.querySelector('#scanLabel');
 
-      fetch('../../mind/abc/d.mind').catch(() => {});   // warm the cache for MindAR
+      fetch('../../mind/abc/d.mind?v=2').catch(() => {});   // warm the cache for MindAR
       let arStarted = false;
       let targetVisible = false;
       let snap = true;   // first frame after the card is found: jump, don't glide
